@@ -1,0 +1,23 @@
+{
+  "name": "MedKnow-QI | Clinical Knowledge Management & Quality Decision-Support System",
+  "short_name": "MedKnow-QI",
+  "description": "Bilingual academic clinical knowledge management and healthcare quality improvement prototype.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f4c5c",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

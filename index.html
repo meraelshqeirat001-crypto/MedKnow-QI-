@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f4c5c">
+    <meta name="description" content="MedKnow-QI: bilingual clinical knowledge management and healthcare quality improvement learning system.">
+    <link rel="manifest" href="manifest.json">
+    <title>MedKnow-QI | Clinical Knowledge Management & Quality Decision-Support System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Cairo for Arabic support -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for Quality KPIs & Benchmarking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tealmed: {
+                            50: '#f0f9fa',
+                            100: '#d9f0f3',
+                            600: '#16697a',
+                            800: '#0f4c5c',
+                            900: '#09323d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for clinical workspace */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"></head>
+<body class="text-slate-800 antialiased selection:bg-tealmed-800 selection:text-white">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Team & Course Info Modal -->
+    <div id="team-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 fade-in">
+            <div class="bg-tealmed-800 text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-white/10 rounded-xl">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold tracking-tight" data-i18n="modalTitle">Academic Project & Team Credentials</h3>
+                        <p class="text-xs text-tealmed-100">Al-Zaytoonah University of Jordan • Faculty of Nursing</p>
+                    </div>
+                </div>
+                <button onclick="toggleTeamModal(false)" class="p-2 hover:bg-white/10 rounded-lg transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-sm">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Course & Code</span>
+                        <span class="font-semibold text-slate-800">Quality in Health Care (0301439)</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Course Instructor</span>
+                        <span class="font-semibold text-tealmed-800">Dr. Majdi Alzoubi</span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Project Track</span>
+                        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 mt-0.5">
+                            Track A: Digital Health / AI Prototype
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Academic Year</span>
+                        <span class="font-semibold text-slate-800">2026 – 2027</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-tealmed-800"></i>
+                        Nursing Research & Development Team (5 Members)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-800">Ibrahim Nasser Al-Fuhaid</p>
+                                <p class="text-xs text-tealmed-800 font-medium" dir="rtl">إبراهيم ناصر ال فهيد</p>
+                            </div>
+                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">Member 1</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-800">Hussein Mahdi Al-Haidar</p>
+                                <p class="text-xs text-tealmed-800 font-medium" dir="rtl">حسين مهدي الـ حيدر</p>
+                            </div>
+                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">Member 2</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-800">Hadi Aziz Al-Haidar</p>
+                                <p class="text-xs text-tealmed-800 font-medium" dir="rtl">هادي عزيز الـ حيدر</p>
+                            </div>
+                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">Member 3</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-800">Hadi Salem Al-Jali</p>
+                                <p class="text-xs text-tealmed-800 font-medium" dir="rtl">هادي سالم ال جالي</p>
+                            </div>
+                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">Member 4</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white shadow-sm sm:col-span-2">
+                            <div>
+                                <p class="font-semibold text-sm text-slate-800">Salem Saleh Al-Abbas</p>
+                                <p class="text-xs text-tealmed-800 font-medium" dir="rtl">سالم صالح الـ عباس</p>
+                            </div>
+                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">Member 5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                <button onclick="toggleTeamModal(false)" class="px-4 py-2 bg-tealmed-800 hover:bg-tealmed-900 text-white text-sm font-medium rounded-xl transition">
+                    Close Credentials
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Wrapper -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Left Navigation Sidebar -->
+        <aside id="sidebar" class="w-full lg:w-72 bg-tealmed-900 text-white flex-shrink-0 flex flex-col justify-between shadow-xl z-30">
+            <div>
+                <!-- Brand Header -->
+                <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg">
+                            <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-tight leading-none">MedKnow-QI</h1>
+                            <span class="text-[11px] text-tealmed-100 font-medium tracking-wide">Clinical KM & Quality AI</span>
+                        </div>
+                    </div>
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav id="nav-links" class="hidden lg:flex flex-col p-4 space-y-1.5">
+                    <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-tealmed-100/70" data-i18n="navCoreModules">
+                        Clinical KM & QI Modules
+                    </div>
+
+                    <button onclick="switchTab('tab-km-hub')" id="btn-tab-km-hub" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium bg-tealmed-800 text-white shadow-sm border border-white/10 transition text-left">
+                        <i data-lucide="database-zap" class="w-4 h-4 text-emerald-300 flex-shrink-0"></i>
+                        <span data-i18n="navTab1">1. KM Decision-Support Hub</span>
+                    </button>
+
+                    <button onclick="switchTab('tab-qi-pdsa')" id="btn-tab-qi-pdsa" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left">
+                        <i data-lucide="git-merge" class="w-4 h-4 text-amber-300 flex-shrink-0"></i>
+                        <span data-i18n="navTab2">2. AI PDSA & Root Cause</span>
+                    </button>
+
+                    <button onclick="switchTab('tab-kpis')" id="btn-tab-kpis" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-300 flex-shrink-0"></i>
+                        <span data-i18n="navTab3">3. Quality KPIs & Benchmark</span>
+                    </button>
+
+                    <button onclick="switchTab('tab-ethics')" id="btn-tab-ethics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-rose-300 flex-shrink-0"></i>
+                        <span data-i18n="navTab4">4. Ethics & AI Governance</span>
+                    </button>
+                    <div class="px-3 pt-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-tealmed-100/70">Operational Quality Tools</div>
+                    <button onclick="switchTab('tab-incidents')" id="btn-tab-incidents" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left"><i data-lucide="clipboard-plus" class="w-4 h-4 text-amber-300"></i><span>5. Safety Incident Log</span></button>
+                    <button onclick="switchTab('tab-audit')" id="btn-tab-audit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-300"></i><span>6. Clinical Quality Audit</span></button>
+                    <button onclick="switchTab('tab-learning')" id="btn-tab-learning" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-300"></i><span>7. Learning & Simulation</span></button>
+                    <button onclick="switchTab('tab-reports')" id="btn-tab-reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-tealmed-100 hover:bg-white/10 hover:text-white transition text-left"><i data-lucide="file-chart-column" class="w-4 h-4 text-violet-300"></i><span>8. Reports & Data</span></button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer: JCI & Academic Alignment Card -->
+            <div class="hidden lg:block p-4 m-4 rounded-xl bg-tealmed-800/80 border border-white/10 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-tealmed-100 font-medium">JCI / IPSG Alignment</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">Active</span>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">
+                    Bridging Knowledge Management (80% People/Process, 20% Tech) with CILO 3, 4, 6 & 7.
+                </p>
+                <button onclick="toggleTeamModal(true)" class="w-full py-2 px-3 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    <span>Course 0301439 Team Info</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Top Clinical Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold text-tealmed-800">
+                        <span>AL-ZAYTOONAH UNIVERSITY OF JORDAN • FACULTY OF NURSING</span>
+                        <span class="hidden sm:inline text-slate-300">|</span>
+                        <span class="hidden sm:inline text-slate-500">Course 0301439</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5" data-i18n="headerTitle">
+                        Clinical Knowledge Management & Quality Decision-Support System
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <!-- Bilingual Toggle -->
+                    <button onclick="toggleLanguage()" id="lang-toggle-btn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="languages" class="w-4 h-4 text-tealmed-800"></i>
+                        <span id="lang-label">عربي / EN</span>
+                    </button>
+
+                    <!-- Team & Course Info Badge -->
+                    <button onclick="toggleTeamModal(true)" class="px-3.5 py-2 rounded-xl bg-tealmed-50 hover:bg-tealmed-100 text-tealmed-800 border border-tealmed-600/20 text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Dr. Majdi Alzoubi • Team (5)</span>
+                    </button>
+                </div>
+            </header>
+            <div class="px-4 sm:px-8 py-2 bg-teal-50 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-teal-900"><i data-lucide="hard-drive" class="inline w-3.5 h-3.5 mr-1"></i> Local-only mode • Data stays in this browser on this device</span>
+                <span id="storage-status" class="text-teal-700">Autosave enabled</span>
+            </div>
+
+            <!-- Workspace Content Container -->
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
+                    <strong>Academic prototype / نموذج تعليمي:</strong> All sample indicators, scenarios, benchmark values and improvement results are illustrative and simulated, not actual hospital performance or certified clinical standards. Do not enter patient names, medical record numbers or identifiable health information. Confirm all protocols and thresholds against current institutional policy and authoritative guidance. Alerts support learning and do not replace professional clinical judgment.
+                </div>
+
+                <!-- =====================================================================
+                     MODULE 1: KM CLINICAL DECISION-SUPPORT & PROTOCOL HUB
+                     ===================================================================== -->
+                <section id="tab-km-hub" class="tab-section space-y-6 fade-in">
+
+                    <!-- Section Banner -->
+                    <div class="bg-gradient-to-r from-tealmed-800 to-tealmed-900 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="space-y-1 max-w-2xl">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-semibold">
+                                Information Management & JCI Function
+                            </span>
+                            <h3 class="text-xl font-bold" data-i18n="mod1Title">KM Clinical Decision-Support & Protocol Hub</h3>
+                            <p class="text-sm text-tealmed-100" data-i18n="mod1Desc">
+                                Transform unorganized clinical facts (Data) into aggregated context (Information) and evidence-based bedside nursing interventions (Actionable Knowledge).
+                            </p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/15 text-xs space-y-1 flex-shrink-0">
+                            <div class="font-semibold text-emerald-300">Active Unit: Medical-Surgical Ward B</div>
+                            <div class="text-tealmed-100">Standard: JCI 8th Ed. & Jordan HCAC</div>
+                        </div>
+                    </div>
+
+                    <!-- PART A: Raw Data -> Processed Information -> Clinical Actionable Knowledge Transformer -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-lg bg-tealmed-800 text-white">
+                                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-base">KM Knowledge Transformer Simulator</h4>
+                                    <p class="text-xs text-slate-500">Compare QM Data-Based Decision Making vs. Traditional Data-Deficient Model</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-medium text-slate-500">Decision Model:</span>
+                                <button id="model-toggle-btn" onclick="toggleDecisionModel()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+                                    QM Data-Based Model (Active)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                            <!-- Stage 1: Raw Clinical Data Input -->
+                            <div class="lg:col-span-4 bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-700 text-xs font-bold">1. RAW DATA (Unprocessed Facts)</span>
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-400"></i>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mb-3">Adjust current shift raw clinical audit counts (De-identified Unit Data):</p>
+
+                                    <div class="space-y-3 text-sm">
+                                        <div>
+                                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                                <span>Morse Fall Score ≥ 45 (High Risk Pts)</span>
+                                                <span id="val-fall" class="text-tealmed-800 font-bold">6 / 24 pts</span>
+                                            </label>
+                                            <input type="range" id="input-fall" min="0" max="24" value="6" oninput="runKMTransformer()" class="w-full accent-tealmed-800 cursor-pointer">
+                                        </div>
+
+                                        <div>
+                                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                                <span>High-Alert Meds Due (Insulin/Heparin)</span>
+                                                <span id="val-meds" class="text-tealmed-800 font-bold">9 doses</span>
+                                            </label>
+                                            <input type="range" id="input-meds" min="0" max="20" value="9" oninput="runKMTransformer()" class="w-full accent-tealmed-800 cursor-pointer">
+                                        </div>
+
+                                        <div>
+                                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                                <span>Hand Hygiene Opportunities Observed</span>
+                                                <span id="val-hh-opp" class="text-tealmed-800 font-bold">40 obs</span>
+                                            </label>
+                                            <input type="range" id="input-hh-opp" min="10" max="80" value="40" oninput="runKMTransformer()" class="w-full accent-tealmed-800 cursor-pointer">
+                                        </div>
+
+                                        <div>
+                                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                                <span>Compliant Hand Hygiene Actions</span>
+                                                <span id="val-hh-comp" class="text-tealmed-800 font-bold">29 actions</span>
+                                            </label>
+                                            <input type="range" id="input-hh-comp" min="0" max="80" value="29" oninput="runKMTransformer()" class="w-full accent-tealmed-800 cursor-pointer">
+                                        </div>
+
+                                        <div>
+                                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                                <span>Incomplete SBAR Handover Fields</span>
+                                                <span id="val-sbar" class="text-tealmed-800 font-bold">4 charts</span>
+                                            </label>
+                                            <input type="range" id="input-sbar" min="0" max="24" value="4" oninput="runKMTransformer()" class="w-full accent-tealmed-800 cursor-pointer">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onclick="randomizeShiftData()" class="w-full py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>Load New Simulated Shift Data</span>
+                                </button>
+                            </div>
+
+                            <!-- Stage 2: Processed Information -->
+                            <div class="lg:col-span-4 bg-sky-50/60 rounded-xl p-4 border border-sky-200 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-sky-600 text-white text-xs font-bold">2. PROCESSED INFORMATION</span>
+                                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-sky-600"></i>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mb-3">Statistical aggregation & benchmarking against JCI/HCAC safety thresholds:</p>
+
+                                    <div id="processed-info-cards" class="space-y-2.5">
+                                        <!-- Dynamically populated -->
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-white border border-sky-200/80 text-xs text-slate-600">
+                                    <span class="font-bold text-sky-800">KM Principle:</span> Raw discrete counts gain meaning only when normalized as rates (%) and compared to clinical standards.
+                                </div>
+                            </div>
+
+                            <!-- Stage 3: Clinical Actionable Knowledge -->
+                            <div id="actionable-knowledge-box" class="lg:col-span-4 bg-emerald-50/60 rounded-xl p-4 border border-emerald-200 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span id="stage3-badge" class="px-2.5 py-1 rounded-md bg-emerald-700 text-white text-xs font-bold">3. ACTIONABLE KNOWLEDGE (AI-CDS)</span>
+                                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>
+                                    </div>
+                                    <div id="knowledge-output-list" class="space-y-2.5">
+                                        <!-- Dynamically populated -->
+                                    </div>
+                                </div>
+                                <button onclick="logInterventionToPDSA()" class="w-full py-2.5 px-3 bg-tealmed-800 hover:bg-tealmed-900 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                    <span>Push Priority Alert to PDSA Tracker</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PART B: IPSG Clinical Knowledge Repository -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                    <i data-lucide="book-open-check" class="w-5 h-5 text-tealmed-800"></i>
+                                    <span>Evidence-Based JCI / IPSG Nursing Protocol Hub</span>
+                                </h4>
+                                <p class="text-xs text-slate-500">Rapid point-of-care knowledge retrieval to eliminate clinical guesswork</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                                    <input type="text" id="protocol-search" oninput="filterProtocols()" placeholder="Search IPSG, SBAR, Heparin..." class="pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-tealmed-800 w-48 sm:w-56">
+                                </div>
+                                <select id="protocol-filter" onchange="filterProtocols()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-tealmed-800">
+                                    <option value="ALL">All IPSG Goals</option>
+                                    <option value="IPSG 1">IPSG 1: Patient ID</option>
+                                    <option value="IPSG 2">IPSG 2: Communication</option>
+                                    <option value="IPSG 3">IPSG 3: High-Alert Meds</option>
+                                    <option value="IPSG 5">IPSG 5: Infection Control</option>
+                                    <option value="IPSG 6">IPSG 6: Fall Prevention</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="protocol-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- PART C: Data Collection Timeframe Classifier Tool -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                    <i data-lucide="clock" class="w-5 h-5 text-tealmed-800"></i>
+                                    <span>Quality Data Collection Timeframe Classifier (Lecture 2 KM Tool)</span>
+                                </h4>
+                                <p class="text-xs text-slate-500">Classify clinical quality scenarios into Prospective, Concurrent, Retrospective, or Focused data collection</p>
+                            </div>
+                            <span id="classifier-score-badge" class="px-3 py-1 rounded-full bg-tealmed-50 text-tealmed-800 border border-tealmed-200 text-xs font-bold">
+                                Score: 0 / 4 Classified
+                            </span>
+                        </div>
+
+                        <div id="timeframe-scenarios" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     MODULE 2: AI-ASSISTED QUALITY IMPROVEMENT (PDSA & ROOT CAUSE ANALYZER)
+                     ===================================================================== -->
+                <section id="tab-qi-pdsa" class="tab-section hidden space-y-6 fade-in">
+
+                    <div class="bg-gradient-to-r from-slate-800 to-tealmed-900 rounded-2xl p-6 text-white shadow-md">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-semibold mb-1">
+                            CILO 3 & CILO 6 • Continuous Quality Improvement
+                        </span>
+                        <h3 class="text-xl font-bold">AI-Assisted PDSA Cycle Builder & Ishikawa Root Cause Analyzer</h3>
+                        <p class="text-sm text-slate-200 mt-1">
+                            Address clinical knowledge gaps using the 80/20 KM Principle (80% People & Organizational Processes, 20% Technology) and rapid PDSA cycles.
+                        </p>
+                    </div>
+
+                    <!-- 80/20 KM Factor & Fishbone (Ishikawa) Interactive Analyzer -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">Ishikawa (Fishbone) & 80/20 KM Factor Analyzer</h4>
+                                <p class="text-xs text-slate-500">Select contributing root causes to Medication / Handover Knowledge Gaps to calculate intervention impact</p>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+                                <div class="text-right">
+                                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Projected Error Reduction</div>
+                                    <div id="fishbone-impact-score" class="text-lg font-extrabold text-tealmed-800">0% Risk Mitigated</div>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-tealmed-100 text-tealmed-800 flex items-center justify-center font-bold text-xs" id="fishbone-ratio-badge">
+                                    80/20
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 80/20 Visual Breakdown Bar -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-tealmed-800">People & Organizational Processes (80% Weight in KM Success)</span>
+                                <span class="text-amber-600">Technology Infrastructure (20% Weight)</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
+                                <div id="bar-people" class="bg-tealmed-800 h-full transition-all duration-300" style="width: 80%"></div>
+                                <div id="bar-tech" class="bg-amber-500 h-full transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fishbone Categories Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="fishbone-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Interactive PDSA Cycle Builder & Tracker -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Add New PDSA Intervention Form -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-5 h-5 text-tealmed-800"></i>
+                                <span>Create / Log PDSA Cycle</span>
+                            </h4>
+                            <form id="pdsa-form" onsubmit="addPdsaCycle(event)" class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target IPSG / Quality Problem</label>
+                                    <input type="text" id="pdsa-title" required placeholder="e.g., SBAR Handover Omissions in ICU" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-tealmed-800">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1"><span class="text-tealmed-800 font-bold">P</span>LAN (Objective & Prediction)</label>
+                                    <textarea id="pdsa-plan" rows="2" required placeholder="Implement digital SBAR checklist to raise completeness from 72% to 95% in 4 weeks." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-tealmed-800"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1"><span class="text-sky-700 font-bold">D</span>O (Small-Scale Pilot Action)</label>
+                                    <input type="text" id="pdsa-do" required placeholder="Train 15 ward nurses & deploy bedside QR protocol." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-tealmed-800">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1"><span class="text-amber-700 font-bold">S</span>TUDY (KPI Result)</label>
+                                        <input type="text" id="pdsa-study" required placeholder="Completeness hit 92%" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-tealmed-800">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1"><span class="text-emerald-700 font-bold">A</span>CT (Decision)</label>
+                                        <select id="pdsa-act" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-tealmed-800">
+                                            <option value="Adopt & Scale">Adopt & Scale Unit-Wide</option>
+                                            <option value="Adapt & Retest">Adapt & Run Cycle 2</option>
+                                            <option value="Abandon">Abandon & Revise</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-tealmed-800 hover:bg-tealmed-900 text-white font-bold text-xs rounded-xl shadow-sm transition">
+                                    Add PDSA Cycle to Unit Board
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Active PDSA Cycles Board -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-slate-900 text-base">Active Unit PDSA Cycles</h4>
+                                <span id="pdsa-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">2 Cycles</span>
+                            </div>
+                            <div id="pdsa-list" class="space-y-3 max-h-[440px] overflow-y-auto pr-1">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     MODULE 3: QUALITY KPIS & BENCHMARKING DASHBOARD
+                     ===================================================================== -->
+                <section id="tab-kpis" class="tab-section hidden space-y-6 fade-in">
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-tealmed-800">CILO 4 • Quantitative Quality Measurement</span>
+                            <h3 class="text-xl font-bold text-slate-900">Nursing KM & Patient Safety KPIs Dashboard</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Benchmarking Baseline Practice vs. Illustrative post-KM Intervention against JCI Targets</p>
+                        </div>
+                        <button onclick="simulateShiftAudit()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 transition self-start sm:self-auto">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                            <span>Simulate Shift Audit</span>
+                        </button>
+                    </div>
+
+                    <!-- KPI Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards-row">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Baseline vs. Post-KM Intervention Compliance (%)</h4>
+                            <p class="text-xs text-slate-500 mb-4">Comparing unit audit scores against JCI 95% accreditation benchmark</p>
+                            <div class="relative h-64 w-full">
+                                <canvas id="kpiBarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Protocol Retrieval Time Trend (Seconds)</h4>
+                            <p class="text-xs text-slate-500 mb-4">Reduction in bedside lookup delay across 6 consecutive nursing weeks</p>
+                            <div class="relative h-64 w-full">
+                                <canvas id="retrievalLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     MODULE 4: ETHICS, PATIENT PRIVACY & AI GOVERNANCE CHECKLIST
+                     ===================================================================== -->
+                <section id="tab-ethics" class="tab-section hidden space-y-6 fade-in">
+
+                    <div class="bg-gradient-to-r from-tealmed-900 to-slate-800 rounded-2xl p-6 text-white shadow-md">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-400/20 text-rose-200 text-xs font-semibold mb-1">
+                            Rubric Criterion 7 • Ethical Nursing & AI Governance
+                        </span>
+                        <h3 class="text-xl font-bold">Patient Privacy, Clinical Safety & AI Governance Gate</h3>
+                        <p class="text-sm text-slate-200 mt-1">
+                            Mandatory compliance verification ensuring zero real patient identifiers, algorithmic transparency, and human-in-the-loop nursing accountability.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Interactive Governance Checklist -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h4 class="font-bold text-slate-900 text-base">Clinical AI & Data Privacy Verification Checklist</h4>
+                                <span id="ethics-status-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                                    5 / 5 Safeguards Verified
+                                </span>
+                            </div>
+
+                            <div id="ethics-checklist-container" class="space-y-3">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Governance & AI Disclosure Statement Card -->
+                        <div class="lg:col-span-4 space-y-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                                <div class="flex items-center gap-2 text-tealmed-800 font-bold text-sm">
+                                    <i data-lucide="lock" class="w-4 h-4"></i>
+                                    <span>De-Identification Protocol</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    All clinical datasets, Morse fall scores, and medication audit figures in <strong>MedKnow-QI</strong> are 100% synthetic and aggregated at the unit level. Zero National IDs, MRNs, or patient names are stored or processed, adhering to Jordanian Ministry of Health confidentiality laws and HIPAA Safe Harbor rules.
+                                </p>
+                            </div>
+
+                            <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 space-y-2.5">
+                                <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                                    <span>Human-in-the-Loop Mandate</span>
+                                </div>
+                                <p class="text-xs text-amber-800 leading-relaxed">
+                                    AI-generated alerts serve strictly as <strong>Clinical Decision Support (CDS)</strong>. Registered Nurses retain final clinical judgment, independent double-check responsibility, and accountability for all patient care actions.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- MODULE 5: PATIENT SAFETY INCIDENT REPORTING -->
+                <section id="tab-incidents" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-gradient-to-r from-amber-700 to-orange-800 rounded-2xl p-6 text-white">
+                        <span class="text-xs font-semibold text-amber-100">PATIENT SAFETY • NON-PUNITIVE LEARNING</span>
+                        <h3 class="text-xl font-bold mt-1">Patient Safety & Incident Reporting</h3>
+                        <p class="text-sm text-amber-50 mt-1">Capture de-identified safety events and near misses for learning and improvement.</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <form id="incident-form" class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-5 space-y-3" onsubmit="addIncident(event)">
+                            <h4 class="font-bold text-slate-900">New de-identified report</h4>
+                            <label class="block text-xs font-semibold">Event type<select id="incident-type" required class="mt-1 w-full border rounded-lg p-2"><option>Near miss</option><option>No-harm incident</option><option>Adverse event</option><option>Medication safety</option><option>Fall / injury</option><option>Communication / handover</option><option>Infection prevention</option><option>Other</option></select></label>
+                            <label class="block text-xs font-semibold">Unit / area<input id="incident-unit" required maxlength="80" class="mt-1 w-full border rounded-lg p-2" placeholder="e.g. Medical Ward B"></label>
+                            <label class="block text-xs font-semibold">Date<input id="incident-date" type="date" required class="mt-1 w-full border rounded-lg p-2"></label>
+                            <label class="block text-xs font-semibold">Severity<select id="incident-severity" class="mt-1 w-full border rounded-lg p-2"><option>Near miss</option><option>No harm</option><option>Temporary harm</option><option>Severe harm / sentinel review</option></select></label>
+                            <label class="block text-xs font-semibold">What happened? (No identifiers)<textarea id="incident-description" required maxlength="1000" rows="4" class="mt-1 w-full border rounded-lg p-2" placeholder="Describe the process or system issue only."></textarea></label>
+                            <label class="block text-xs font-semibold">Immediate action taken<textarea id="incident-action" maxlength="500" rows="2" class="mt-1 w-full border rounded-lg p-2"></textarea></label>
+                            <button class="w-full bg-amber-700 hover:bg-amber-800 text-white rounded-lg py-2.5 text-sm font-bold">Save report locally</button>
+                        </form>
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
+                            <div class="flex items-center justify-between gap-2"><h4 class="font-bold">Incident learning register</h4><span id="incident-count" class="text-xs bg-slate-100 px-2 py-1 rounded-full">0 reports</span></div>
+                            <div id="incident-list" class="mt-4 space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODULE 6: CLINICAL QUALITY AUDIT -->
+                <section id="tab-audit" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-gradient-to-r from-sky-800 to-blue-900 rounded-2xl p-6 text-white">
+                        <span class="text-xs font-semibold text-sky-100">STRUCTURED OBSERVATION</span>
+                        <h3 class="text-xl font-bold mt-1">Clinical Quality Audit</h3>
+                        <p class="text-sm text-sky-100 mt-1">Use a sample checklist to record process compliance. Results are saved locally.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                        <div class="flex flex-wrap justify-between gap-3 items-center"><div><h4 class="font-bold">Shift / practice audit checklist</h4><p class="text-xs text-slate-500 mt-1">Mark each item observed as compliant, not compliant, or not applicable.</p></div><button onclick="saveAudit()" class="bg-sky-800 text-white px-4 py-2 rounded-lg text-xs font-bold">Save audit</button></div>
+                        <div id="audit-items" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 bg-sky-50 rounded-xl p-4"><div><div class="text-xs text-slate-500">Compliance (excluding N/A)</div><div id="audit-score" class="text-2xl font-extrabold text-sky-900">0%</div></div><div id="audit-status" class="text-xs font-semibold text-sky-900">Not yet saved</div></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5"><h4 class="font-bold">Saved audit history</h4><div id="audit-history" class="mt-3 space-y-2"></div></div>
+                </section>
+
+                <!-- MODULE 7: LEARNING & SIMULATION -->
+                <section id="tab-learning" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-6 text-white">
+                        <span class="text-xs font-semibold text-emerald-100">ACTIVE LEARNING</span><h3 class="text-xl font-bold mt-1">Learning & Quality Simulation</h3>
+                        <p class="text-sm text-emerald-100 mt-1">Practice quality concepts using fictional scenarios and immediate feedback.</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                            <h4 class="font-bold">Quality improvement knowledge check</h4>
+                            <p id="quiz-question" class="text-sm font-semibold text-slate-800"></p>
+                            <div id="quiz-options" class="space-y-2"></div>
+                            <div id="quiz-feedback" class="text-xs rounded-lg p-3 bg-slate-50 text-slate-600">Choose an answer to receive feedback.</div>
+                            <div class="flex justify-between items-center"><span id="quiz-progress" class="text-xs text-slate-500"></span><button onclick="nextQuiz()" class="text-xs font-bold bg-emerald-700 text-white px-3 py-2 rounded-lg">Next question</button></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                            <h4 class="font-bold">PDSA cycle guide</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-xl bg-sky-50"><strong class="text-sky-900">PLAN</strong><p class="text-xs mt-1">Define the problem, aim, measures and change idea.</p></div>
+                                <div class="p-3 rounded-xl bg-emerald-50"><strong class="text-emerald-900">DO</strong><p class="text-xs mt-1">Test the change on a small scale and document observations.</p></div>
+                                <div class="p-3 rounded-xl bg-amber-50"><strong class="text-amber-900">STUDY</strong><p class="text-xs mt-1">Compare results with predictions and analyze learning.</p></div>
+                                <div class="p-3 rounded-xl bg-violet-50"><strong class="text-violet-900">ACT</strong><p class="text-xs mt-1">Adopt, adapt or abandon; plan the next cycle.</p></div>
+                            </div>
+                            <p class="text-xs text-slate-500">The quiz and scenarios are educational examples, not competency certification.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODULE 8: REPORTS & DATA -->
+                <section id="tab-reports" class="tab-section hidden space-y-6 fade-in">
+                    <div class="bg-gradient-to-r from-violet-800 to-indigo-900 rounded-2xl p-6 text-white">
+                        <span class="text-xs font-semibold text-violet-100">LOCAL DATA MANAGEMENT</span><h3 class="text-xl font-bold mt-1">Reports, Analytics & Backup</h3>
+                        <p class="text-sm text-violet-100 mt-1">Review local records, export a backup, or restore previously exported data.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="report-summary"></div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                        <h4 class="font-bold">Data backup and portability</h4>
+                        <p class="text-xs text-slate-600">Export includes saved PDSA cycles, incident reports, audits and checklist state. Keep backup files secure. Data is not uploaded to a server and is not shared between browsers or devices automatically.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportBackup()" class="bg-tealmed-800 text-white px-4 py-2.5 rounded-lg text-xs font-bold">Export full JSON backup</button>
+                            <button onclick="exportIncidentsCSV()" class="bg-slate-700 text-white px-4 py-2.5 rounded-lg text-xs font-bold">Export incident CSV</button>
+                            <label class="bg-violet-700 text-white px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer">Restore JSON backup<input type="file" id="restore-file" accept="application/json,.json" class="hidden" onchange="restoreBackup(event)"></label>
+                            <button onclick="clearLocalData()" class="border border-rose-300 text-rose-700 px-4 py-2.5 rounded-lg text-xs font-bold">Clear saved data</button>
+                        </div>
+                        <div id="backup-message" class="text-xs text-slate-500" aria-live="polite"></div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white border-t border-slate-200 px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <div>
+                    <strong>MedKnow-QI Prototype</strong> • Course: Quality in Health Care (0301439) • Supervised by <strong>Dr. Majdi Alzoubi</strong>
+                </div>
+                <div>
+                    Al-Zaytoonah University of Jordan • Faculty of Nursing (2026–2027)
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. STATE & CLINICAL KNOWLEDGE DATA
+        // =========================================================================
+        let currentLang = 'en';
+        let isQMDataBasedModel = true;
+        let kpiBarChartInstance = null;
+        let retrievalLineChartInstance = null;
+
+        // Evidence-Based JCI / IPSG Nursing Protocols
+        const protocolsData = [
+            {
+                id: 'IPSG 1',
+                title: 'Two-Identifier Patient Verification Protocol',
+                category: 'Patient Identification',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                retrievalSec: '14s',
+                triggers: ['Blood transfusion', 'Medication administration', 'Lab specimen collection'],
+                steps: [
+                    'Verify Full Name (3-part Arabic/English name) and Medical Record Number (MRN) against wristband.',
+                    'Never use room number or bed location as an identifier.',
+                    'Perform active verbal confirmation with conscious patients prior to intervention.'
+                ]
+            },
+            {
+                id: 'IPSG 2',
+                title: 'Structured SBAR Shift Handover & Critical Lab Read-Back',
+                category: 'Effective Communication',
+                badgeColor: 'bg-indigo-100 text-indigo-800',
+                retrievalSec: '18s',
+                triggers: ['Shift-to-shift handover', 'Verbal/Telephone orders', 'Critical lab value alert'],
+                steps: [
+                    'Situation & Background: State diagnosis, code status, and active high-alert infusions.',
+                    'Assessment & Recommendation: Highlight abnormal vitals, Morse fall score, and pending STAT orders.',
+                    'Write down and Read-Back all verbal critical results to the ordering physician.'
+                ]
+            },
+            {
+                id: 'IPSG 3',
+                title: 'High-Alert Medication Independent Double-Check',
+                category: 'Medication Safety',
+                badgeColor: 'bg-rose-100 text-rose-800',
+                retrievalSec: '12s',
+                triggers: ['IV Insulin', 'Unfractionated Heparin', 'Concentrated Electrolytes (KCl)'],
+                steps: [
+                    'Two licensed RNs independently calculate dose, rate, and pump programming.',
+                    'Verify 5 Rights + Right Indication + Right Documentation before infusion start.',
+                    'Affix high-alert red warning label on IV tubing and infusion pump.'
+                ]
+            },
+            {
+                id: 'IPSG 5',
+                title: 'WHO 5 Moments of Hand Hygiene Audit Standard',
+                category: 'Infection Control',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                retrievalSec: '10s',
+                triggers: ['Before patient contact', 'Before aseptic task', 'After body fluid exposure'],
+                steps: [
+                    'Perform 20–30 sec alcohol-based hand rub when hands are not visibly soiled.',
+                    'Wash with antimicrobial soap & water for 40–60 sec for C. difficile or visible soil.',
+                    'Maintain unit compliance ≥ 90% per JCI infection prevention target.'
+                ]
+            },
+            {
+                id: 'IPSG 6',
+                title: 'Morse Fall Scale High-Risk Prevention Bundle',
+                category: 'Fall Reduction',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                retrievalSec: '15s',
+                triggers: ['Morse Score ≥ 45', 'Post-operative sedation', 'History of falls < 3 months'],
+                steps: [
+                    'Apply yellow fall-risk wristband and place yellow star alert outside patient room.',
+                    'Keep bed in lowest locked position with 2 upper side rails raised & call bell in reach.',
+                    'Conduct hourly intentional nursing rounding (Pain, Position, Potty, Periphery).'
+                ]
+            }
+        ];
+
+        // Data Collection Timeframe Classifier Scenarios (From Lecture 2)
+        const timeframeScenarios = [
+            {
+                id: 1,
+                scenario: 'A rehabilitation liaison nurse evaluates a stroke patient in the acute ward BEFORE accepting transfer to verify admission criteria.',
+                correct: 'Prospective',
+                explanation: 'Occurs prior to care being rendered to determine eligibility/baseline risk.',
+                selected: null
+            },
+            {
+                id: 2,
+                scenario: 'A unit quality champion audits active IV Heparin pump rates and patient wristbands while patients are currently hospitalized.',
+                correct: 'Concurrent',
+                explanation: 'Occurs while care is actively being rendered, allowing immediate error interception.',
+                selected: null
+            },
+            {
+                id: 3,
+                scenario: 'The Quality Management department analyzes last quarter’s inpatient mortality rates and discharged patient readmission records.',
+                correct: 'Retrospective',
+                explanation: 'Occurs after care has been completed and the patient is discharged.',
+                selected: null
+            },
+            {
+                id: 4,
+                scenario: 'Following two insulin near-misses, the nurse manager conducts a 2-week targeted audit exclusively on night-shift high-alert double-checks.',
+                correct: 'Focused',
+                explanation: 'Concentrates on a specific problem topic or high-risk process over a defined period.',
+                selected: null
+            }
+        ];
+
+        // Fishbone Root Causes (80% People/Process vs 20% Technology)
+        const fishboneCauses = [
+            { id: 'c1', category: 'People (Human Factors - 80%)', type: 'people', label: 'Shift fatigue & cognitive overload during handovers', weight: 22, active: true },
+            { id: 'c2', category: 'People (Human Factors - 80%)', type: 'people', label: 'Inconsistent SBAR communication habits among junior RNs', weight: 20, active: true },
+            { id: 'c3', category: 'Organizational Process (80%)', type: 'people', label: 'Lack of standardized bedside double-check workflow', weight: 22, active: true },
+            { id: 'c4', category: 'Organizational Process (80%)', type: 'people', label: 'Fear of punitive reporting (under-reporting near misses)', weight: 16, active: false },
+            { id: 'c5', category: 'Technology & Tools (20%)', type: 'tech', label: 'Scattered paper binders causing slow protocol lookup (>3 min)', weight: 12, active: true },
+            { id: 'c6', category: 'Technology & Tools (20%)', type: 'tech', label: 'Non-prioritized EHR pop-ups causing alert fatigue', weight: 8, active: false }
+        ];
+
+        // PDSA Cycles Initial Data
+        let pdsaCycles = [
+            {
+                id: 'PDSA-01',
+                title: 'Bedside QR-Linked High-Alert Medication Double-Check',
+                plan: 'Reduce IV Insulin/Heparin verification time from 4.5 mins to <1 min and achieve 98% compliance.',
+                do: 'Deployed MedKnow-QI tablet checklist in Medical Ward B across 28 shifts.',
+                study: 'Compliance rose from 76% to 96.4%; 3 potential dosing errors intercepted.',
+                act: 'Adopt & Scale'
+            },
+            {
+                id: 'PDSA-02',
+                title: 'Standardized Digital SBAR Shift Handover Gate',
+                plan: 'Eliminate missing Morse fall risk & allergy fields during 07:00 & 19:00 shift changes.',
+                do: 'Piloted mandatory 4-field SBAR check with 12 charge & bedside nurses.',
+                study: 'SBAR completeness improved from 71% to 93%; handover duration stayed under 12 mins.',
+                act: 'Adapt & Retest'
+            }
+        ];
+
+        // KPIs State
+        let kpiMetrics = {
+            retrievalTimeBaseline: 245, // seconds
+            retrievalTimePost: 16,      // seconds
+            sbarBaseline: 71,
+            sbarPost: 94,
+            highAlertBaseline: 76,
+            highAlertPost: 97,
+            handHygieneBaseline: 68,
+            handHygienePost: 92,
+            nearMissReportingBaseline: 34,
+            nearMissReportingPost: 86
+        };
+
+        // Ethics & AI Governance Checklist
+        const ethicsItems = [
+            { id: 'e1', title: 'Zero Real Patient Identifiers (HIPAA & Jordan MoH Privacy)', desc: 'Only synthetic, unit-level aggregated data is processed; zero MRNs or patient names stored.', checked: true },
+            { id: 'e2', title: 'Human-in-the-Loop Clinical Accountability', desc: 'RNs verify all AI-CDS recommendations before executing medication or fall interventions.', checked: true },
+            { id: 'e3', title: 'Alert-Fatigue Mitigation Thresholds', desc: 'CDS triggers only high-priority JCI/IPSG alerts when thresholds breach safe clinical bounds.', checked: true },
+            { id: 'e4', title: 'Algorithmic Transparency & Rule Auditability', desc: 'All risk calculations use published Morse Fall Scale and WHO/JCI evidence-based formulas.', checked: true },
+            { id: 'e5', title: 'Academic AI Usage Disclosure Compliance', desc: 'Transparently documented in Chapter 4 & References per Dr. Majdi Alzoubi’s course rubric.', checked: true }
+        ];
+
+        // =========================================================================
+        // 2. INITIALIZATION & NAVIGATION
+        // =========================================================================
+        window.onload = function () {
+            lucide.createIcons();
+            runKMTransformer();
+            renderProtocols();
+            renderTimeframeScenarios();
+            renderFishbone();
+            renderPdsaList();
+            renderKpiDashboard();
+            renderEthicsChecklist();
+        };
+
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            // Show target section
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // Reset nav button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-tealmed-800', 'text-white', 'shadow-sm', 'border', 'border-white/10');
+                btn.classList.add('text-tealmed-100');
+            });
+
+            // Highlight active nav button
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-tealmed-100');
+                activeBtn.classList.add('bg-tealmed-800', 'text-white', 'shadow-sm', 'border', 'border-white/10');
+            }
+
+            // Re-render charts if KPI tab opened
+            if (tabId === 'tab-kpis') {
+                renderCharts();
+            }
+
+            // Close mobile nav if open
+            const navLinks = document.getElementById('nav-links');
+            if (window.innerWidth < 1024 && !navLinks.classList.contains('hidden')) {
+                navLinks.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileNav() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('hidden');
+            navLinks.classList.toggle('flex');
+        }
+
+        function toggleTeamModal(show) {
+            const modal = document.getElementById('team-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-tealmed-900 border-emerald-400' : 'bg-amber-900 border-amber-400';
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-medium flex items-center gap-2.5 fade-in pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 flex-shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+
+        // =========================================================================
+        // 3. MODULE 1: KM KNOWLEDGE TRANSFORMER & PROTOCOL HUB
+        // =========================================================================
+        function toggleDecisionModel() {
+            isQMDataBasedModel = !isQMDataBasedModel;
+            const btn = document.getElementById('model-toggle-btn');
+            if (isQMDataBasedModel) {
+                btn.textContent = 'QM Data-Based Model (Active)';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 transition';
+            } else {
+                btn.textContent = 'Traditional Data-Deficient Model';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 transition';
+            }
+            runKMTransformer();
+        }
+
+        function randomizeShiftData() {
+            document.getElementById('input-fall').value = Math.floor(Math.random() * 14) + 2;
+            document.getElementById('input-meds').value = Math.floor(Math.random() * 14) + 3;
+            const opp = Math.floor(Math.random() * 40) + 30;
+            document.getElementById('input-hh-opp').value = opp;
+            document.getElementById('input-hh-comp').value = Math.floor(opp * (0.62 + Math.random() * 0.35));
+            document.getElementById('input-sbar').value = Math.floor(Math.random() * 9);
+            runKMTransformer();
+            showToast('Simulated shift raw clinical data updated.');
+        }
+
+        function runKMTransformer() {
+            const totalBeds = 24;
+            const fallHigh = parseInt(document.getElementById('input-fall').value);
+            const highAlertMeds = parseInt(document.getElementById('input-meds').value);
+            const hhOpp = parseInt(document.getElementById('input-hh-opp').value);
+            let hhComp = parseInt(document.getElementById('input-hh-comp').value);
+            if (hhComp > hhOpp) {
+                hhComp = hhOpp;
+                document.getElementById('input-hh-comp').value = hhOpp;
+            }
+            const sbarIncomplete = parseInt(document.getElementById('input-sbar').value);
+
+            // Update slider labels
+            document.getElementById('val-fall').textContent = `${fallHigh} / ${totalBeds} pts`;
+            document.getElementById('val-meds').textContent = `${highAlertMeds} doses`;
+            document.getElementById('val-hh-opp').textContent = `${hhOpp} obs`;
+            document.getElementById('val-hh-comp').textContent = `${hhComp} actions`;
+            document.getElementById('val-sbar').textContent = `${sbarIncomplete} charts`;
+
+            // Calculate Processed Information
+            const fallPct = Math.round((fallHigh / totalBeds) * 100);
+            const hhRate = Math.round((hhComp / hhOpp) * 100);
+            const sbarCompleteRate = Math.round(((totalBeds - sbarIncomplete) / totalBeds) * 100);
+
+            const infoContainer = document.getElementById('processed-info-cards');
+            infoContainer.innerHTML = `
+                <div class="p-3 rounded-lg bg-white border border-sky-100 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">High Fall-Risk Acuity</div>
+                        <div class="text-[11px] text-slate-500">Benchmark: ≤ 25% standard ward</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${fallPct > 25 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${fallPct}%
+                    </span>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-sky-100 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Hand Hygiene Compliance Rate</div>
+                        <div class="text-[11px] text-slate-500">JCI IPSG 5 Target: ≥ 90%</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${hhRate < 90 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${hhRate}%
+                    </span>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-sky-100 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">SBAR Handover Completeness</div>
+                        <div class="text-[11px] text-slate-500">JCI IPSG 2 Target: ≥ 95%</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${sbarCompleteRate < 95 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${sbarCompleteRate}%
+                    </span>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-sky-100 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">High-Alert Double-Checks Req.</div>
+                        <div class="text-[11px] text-slate-500">JCI IPSG 3: 100% 2-RN verification</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-extrabold bg-tealmed-100 text-tealmed-800">
+                        ${highAlertMeds} Active
+                    </span>
+                </div>
+            `;
+
+            // Stage 3: Actionable Knowledge Output
+            const knowledgeContainer = document.getElementById('knowledge-output-list');
+            const stage3Box = document.getElementById('actionable-knowledge-box');
+            const stage3Badge = document.getElementById('stage3-badge');
+
+            if (!isQMDataBasedModel) {
+                stage3Box.className = 'lg:col-span-4 bg-amber-50/70 rounded-xl p-4 border border-amber-300 flex flex-col justify-between space-y-4';
+                stage3Badge.className = 'px-2.5 py-1 rounded-md bg-amber-700 text-white text-xs font-bold';
+                stage3Badge.textContent = '3. TRADITIONAL MODEL (Data-Deficient)';
+                knowledgeContainer.innerHTML = `
+                    <div class="p-3.5 rounded-lg bg-white border border-amber-200 text-xs space-y-2 text-slate-700">
+                        <div class="font-bold text-amber-800 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                            <span>Intuition & Hearsay-Based Decisions</span>
+                        </div>
+                        <p>• Nurse relies on subjective guesswork ("Ward seems quiet today") instead of aggregated rates.</p>
+                        <p>• Sub-threshold hand hygiene (${hhRate}%) and missing SBAR fields (${sbarIncomplete}) go unnoticed until an adverse event occurs.</p>
+                        <p class="text-rose-700 font-semibold">High risk of preventable medication or fall sentinel events.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            stage3Box.className = 'lg:col-span-4 bg-emerald-50/60 rounded-xl p-4 border border-emerald-200 flex flex-col justify-between space-y-4';
+            stage3Badge.className = 'px-2.5 py-1 rounded-md bg-emerald-700 text-white text-xs font-bold';
+            stage3Badge.textContent = '3. ACTIONABLE KNOWLEDGE (AI-CDS)';
+
+            let alerts = [];
+            if (hhRate < 90) {
+                alerts.push(`<div class="p-2.5 rounded-lg bg-white border-l-4 border-rose-500 text-xs shadow-sm">
+                    <div class="font-bold text-rose-800">IPSG 5 Alert: Hand Hygiene Gap (${hhRate}%)</div>
+                    <div class="text-slate-600 mt-0.5">Action: Trigger immediate bedside alcohol-rub restock & 5-minute charge nurse huddle.</div>
+                </div>`);
+            }
+            if (sbarCompleteRate < 95) {
+                alerts.push(`<div class="p-2.5 rounded-lg bg-white border-l-4 border-amber-500 text-xs shadow-sm">
+                    <div class="font-bold text-amber-800">IPSG 2 Alert: ${sbarIncomplete} Incomplete SBARs</div>
+                    <div class="text-slate-600 mt-0.5">Action: Lock shift sign-off until missing allergy/fall fields are completed.</div>
+                </div>`);
+            }
+            if (fallPct > 25) {
+                alerts.push(`<div class="p-2.5 rounded-lg bg-white border-l-4 border-amber-600 text-xs shadow-sm">
+                    <div class="font-bold text-amber-900">IPSG 6 Alert: Elevated Fall Acuity (${fallPct}%)</div>
+                    <div class="text-slate-600 mt-0.5">Action: Activate hourly intentional rounding & assign high-risk beds near nurses' station.</div>
+                </div>`);
+            }
+            if (highAlertMeds > 0) {
+                alerts.push(`<div class="p-2.5 rounded-lg bg-white border-l-4 border-tealmed-600 text-xs shadow-sm">
+                    <div class="font-bold text-tealmed-900">IPSG 3 Protocol: ${highAlertMeds} High-Alert Doses</div>
+                    <div class="text-slate-600 mt-0.5">Action: Pair second verifier RN for independent dose/pump check prior to administration.</div>
+                </div>`);
+            }
+
+            knowledgeContainer.innerHTML = alerts.join('');
+            lucide.createIcons();
+        }
+
+        function logInterventionToPDSA() {
+            const hhOpp = parseInt(document.getElementById('input-hh-opp').value);
+            const hhComp = parseInt(document.getElementById('input-hh-comp').value);
+            const hhRate = Math.round((hhComp / hhOpp) * 100);
+
+            pdsaCycles.unshift({
+                id: `PDSA-0${pdsaCycles.length + 1}`,
+                title: `Rapid Shift Intervention: Hand Hygiene (${hhRate}%) & SBAR Audit`,
+                plan: `Elevate shift hand hygiene compliance from ${hhRate}% to ≥90% JCI standard.`,
+                do: 'Executed immediate KM CDS huddle & bedside QR checklist verification.',
+                study: 'Real-time shift audit logged via MedKnow-QI CDS engine.',
+                act: 'Adapt & Retest'
+            });
+            renderPdsaList();
+            showToast('Actionable alert pushed to PDSA Cycle Tracker!');
+        }
+
+        // Render IPSG Protocol Repository
+        function renderProtocols() {
+            const query = document.getElementById('protocol-search').value.toLowerCase();
+            const filter = document.getElementById('protocol-filter').value;
+            const grid = document.getElementById('protocol-cards-grid');
+
+            const filtered = protocolsData.filter(p => {
+                const matchesFilter = filter === 'ALL' || p.id === filter;
+                const matchesQuery = p.title.toLowerCase().includes(query) ||
+                                     p.id.toLowerCase().includes(query) ||
+                                     p.triggers.some(t => t.toLowerCase().includes(query)) ||
+                                     p.steps.some(s => s.toLowerCase().includes(query));
+                return matchesFilter && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-400">No clinical protocols match your search filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="p-4 rounded-xl border border-slate-200 hover:border-tealmed-600/50 bg-slate-50/40 transition flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold ${p.badgeColor}">${p.id} • ${p.category}</span>
+                            <span class="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+                                <i data-lucide="zap" class="w-3 h-3 text-emerald-600"></i> Avg Lookup: ${p.retrievalSec}
+                            </span>
+                        </div>
+                        <h5 class="font-bold text-sm text-slate-900 mb-2">${p.title}</h5>
+                        <ul class="space-y-1.5 text-xs text-slate-600">
+                            ${p.steps.map(step => `<li class="flex items-start gap-2"><span class="text-tealmed-800 font-bold">•</span><span>${step}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1">
+                            ${p.triggers.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${t}</span>`).join('')}
+                        </div>
+                        <button onclick="showToast('${p.id} Bedside Checklist verified & logged for shift audit.')" class="text-xs font-bold text-tealmed-800 hover:underline flex items-center gap-1">
+                            <span>Verify Check</span>
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function filterProtocols() {
+            renderProtocols();
+        }
+
+        // Render Timeframe Classifier Scenarios
+        function renderTimeframeScenarios() {
+            const container = document.getElementById('timeframe-scenarios');
+            const options = ['Prospective', 'Concurrent', 'Retrospective', 'Focused'];
+            let correctCount = 0;
+
+            container.innerHTML = timeframeScenarios.map(item => {
+                if (item.selected === item.correct) correctCount++;
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                        <p class="text-xs font-medium text-slate-800 leading-relaxed">
+                            <span class="font-bold text-tealmed-800">Scenario ${item.id}:</span> ${item.scenario}
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${options.map(opt => {
+                                let btnClass = 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+                                if (item.selected === opt) {
+                                    btnClass = opt === item.correct
+                                        ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
+                                        : 'bg-rose-600 text-white border-rose-600 font-bold';
+                                }
+                                return `<button onclick="classifyTimeframe(${item.id}, '${opt}')" class="px-2.5 py-1 rounded-lg border text-xs transition ${btnClass}">${opt}</button>`;
+                            }).join('')}
+                        </div>
+                        ${item.selected ? `
+                            <div class="text-[11px] p-2 rounded-lg ${item.selected === item.correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                                <strong>${item.selected === item.correct ? 'Correct!' : 'Incorrect (Answer: ' + item.correct + '):'}</strong> ${item.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('classifier-score-badge').textContent = `Score: ${correctCount} / ${timeframeScenarios.length} Classified`;
+        }
+
+        function classifyTimeframe(id, choice) {
+            const target = timeframeScenarios.find(s => s.id === id);
+            if (target) {
+                target.selected = choice;
+                renderTimeframeScenarios();
+            }
+        }
+
+        // =========================================================================
+        // 4. MODULE 2: PDSA & ISHIKAWA 80/20 ANALYZER
+        // =========================================================================
+        function renderFishbone() {
+            const grid = document.getElementById('fishbone-grid');
+            let totalMitigated = 0;
+            let peopleActive = 0;
+            let techActive = 0;
+
+            fishboneCauses.forEach(c => {
+                if (c.active) {
+                    totalMitigated += c.weight;
+                    if (c.type === 'people') peopleActive += c.weight;
+                    else techActive += c.weight;
+                }
+            });
+
+            document.getElementById('fishbone-impact-score').textContent = `${totalMitigated}% Risk Mitigated`;
+            const totalActive = peopleActive + techActive;
+            const pPct = totalActive > 0 ? Math.round((peopleActive / totalActive) * 100) : 80;
+            const tPct = totalActive > 0 ? 100 - pPct : 20;
+            document.getElementById('bar-people').style.width = `${pPct}%`;
+            document.getElementById('bar-tech').style.width = `${tPct}%`;
+            document.getElementById('fishbone-ratio-badge').textContent = `${pPct}/${tPct}`;
+
+            grid.innerHTML = fishboneCauses.map(c => `
+                <div onclick="toggleFishboneCause('${c.id}')" class="cursor-pointer p-3.5 rounded-xl border transition select-none flex flex-col justify-between gap-2 ${c.active ? 'bg-tealmed-50/70 border-tealmed-600 shadow-sm' : 'bg-white border-slate-200 opacity-70 hover:opacity-100'}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider ${c.type === 'people' ? 'text-tealmed-800' : 'text-amber-700'}">${c.category}</span>
+                        <input type="checkbox" ${c.active ? 'checked' : ''} class="accent-tealmed-800 pointer-events-none">
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800">${c.label}</p>
+                    <div class="text-[11px] font-mono text-slate-500">Impact Weight: +${c.weight}%</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFishboneCause(id) {
+            const cause = fishboneCauses.find(c => c.id === id);
+            if (cause) {
+                cause.active = !cause.active;
+                renderFishbone();
+            }
+        }
+
+        function renderPdsaList() {
+            const list = document.getElementById('pdsa-list');
+            document.getElementById('pdsa-count-badge').textContent = `${pdsaCycles.length} Cycles`;
+
+            list.innerHTML = pdsaCycles.map(c => {
+                const actBadge = c.act === 'Adopt & Scale'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : c.act === 'Adapt & Retest'
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : 'bg-rose-100 text-rose-800 border-rose-200';
+
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-tealmed-800 text-white font-mono text-[11px] font-bold">${c.id}</span>
+                                <h5 class="font-bold text-xs sm:text-sm text-slate-900">${c.title}</h5>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${actBadge}">${c.act}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+                                <span class="font-bold text-tealmed-800 block text-[10px] uppercase">Plan</span>
+                                <span class="text-slate-600">${c.plan}</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+                                <span class="font-bold text-sky-700 block text-[10px] uppercase">Do</span>
+                                <span class="text-slate-600">${c.do}</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+                                <span class="font-bold text-amber-700 block text-[10px] uppercase">Study</span>
+                                <span class="text-slate-600">${c.study}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addPdsaCycle(e) {
+            e.preventDefault();
+            const title = document.getElementById('pdsa-title').value;
+            const plan = document.getElementById('pdsa-plan').value;
+            const doStep = document.getElementById('pdsa-do').value;
+            const study = document.getElementById('pdsa-study').value;
+            const act = document.getElementById('pdsa-act').value;
+
+            pdsaCycles.unshift({
+                id: `PDSA-0${pdsaCycles.length + 1}`,
+                title,
+                plan,
+                do: doStep,
+                study,
+                act
+            });
+
+            document.getElementById('pdsa-form').reset();
+            renderPdsaList();
+            showToast('New PDSA Quality Improvement cycle added!');
+        }
+
+        // =========================================================================
+        // 5. MODULE 3: QUALITY KPIS & BENCHMARKING DASHBOARD
+        // =========================================================================
+        function simulateShiftAudit() {
+            kpiMetrics.sbarPost = Math.min(99, Math.max(91, kpiMetrics.sbarPost + (Math.random() > 0.4 ? 1 : -1)));
+            kpiMetrics.highAlertPost = Math.min(100, Math.max(94, kpiMetrics.highAlertPost + (Math.random() > 0.4 ? 1 : -1)));
+            kpiMetrics.handHygienePost = Math.min(98, Math.max(89, kpiMetrics.handHygienePost + (Math.random() > 0.4 ? 2 : -1)));
+            kpiMetrics.retrievalTimePost = Math.max(11, Math.min(22, kpiMetrics.retrievalTimePost + (Math.random() > 0.5 ? -2 : 1)));
+
+            renderKpiDashboard();
+            renderCharts();
+            showToast('Shift Quality Audit simulated & KPI charts updated.');
+        }
+
+        function renderKpiDashboard() {
+            const row = document.getElementById('kpi-cards-row');
+            const cards = [
+                {
+                    label: 'Protocol Retrieval Time',
+                    baseline: `${kpiMetrics.retrievalTimeBaseline}s`,
+                    current: `${kpiMetrics.retrievalTimePost}s`,
+                    delta: `-${Math.round(((kpiMetrics.retrievalTimeBaseline - kpiMetrics.retrievalTimePost) / kpiMetrics.retrievalTimeBaseline) * 100)}% faster`,
+                    good: true
+                },
+                {
+                    label: 'SBAR Handover Completeness',
+                    baseline: `${kpiMetrics.sbarBaseline}%`,
+                    current: `${kpiMetrics.sbarPost}%`,
+                    delta: `+${kpiMetrics.sbarPost - kpiMetrics.sbarBaseline}% vs Baseline`,
+                    good: kpiMetrics.sbarPost >= 90
+                },
+                {
+                    label: 'High-Alert Med Double-Check',
+                    baseline: `${kpiMetrics.highAlertBaseline}%`,
+                    current: `${kpiMetrics.highAlertPost}%`,
+                    delta: `+${kpiMetrics.highAlertPost - kpiMetrics.highAlertBaseline}% vs Baseline`,
+                    good: kpiMetrics.highAlertPost >= 95
+                },
+                {
+                    label: 'Near-Miss Safety Reporting',
+                    baseline: `${kpiMetrics.nearMissReportingBaseline}%`,
+                    current: `${kpiMetrics.nearMissReportingPost}%`,
+                    delta: 'Non-punitive KM culture',
+                    good: true
+                }
+            ];
+
+            row.innerHTML = cards.map(c => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2">
+                    <div class="text-xs font-semibold text-slate-500">${c.label}</div>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-2xl font-extrabold text-slate-900">${c.current}</span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${c.good ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${c.delta}
+                        </span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">Pre-KM Baseline: <strong class="text-slate-600">${c.baseline}</strong></div>
+                </div>
+            `).join('');
+        }
+
+        function renderCharts() {
+            const barCtx = document.getElementById('kpiBarChart');
+            const lineCtx = document.getElementById('retrievalLineChart');
+            if (!barCtx || !lineCtx) return;
+
+            if (kpiBarChartInstance) kpiBarChartInstance.destroy();
+            if (retrievalLineChartInstance) retrievalLineChartInstance.destroy();
+
+            kpiBarChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['SBAR Handover', 'High-Alert Double Check', 'Hand Hygiene (IPSG 5)', 'Near-Miss Reporting'],
+                    datasets: [
+                        {
+                            label: 'Illustrative baseline (Pre-KM)',
+                            data: [kpiMetrics.sbarBaseline, kpiMetrics.highAlertBaseline, kpiMetrics.handHygieneBaseline, kpiMetrics.nearMissReportingBaseline],
+                            backgroundColor: '#94a3b8',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Illustrative post-KM',
+                            data: [kpiMetrics.sbarPost, kpiMetrics.highAlertPost, kpiMetrics.handHygienePost, kpiMetrics.nearMissReportingPost],
+                            backgroundColor: '#0f4c5c',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+
+            retrievalLineChartInstance = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1 (Paper)', 'Week 2', 'Week 3 (Pilot)', 'Week 4', 'Week 5', 'Week 6 (Current)'],
+                    datasets: [{
+                        label: 'Protocol Lookup Time (Seconds)',
+                        data: [245, 210, 68, 34, 21, kpiMetrics.retrievalTimePost],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 6. MODULE 4: ETHICS & AI GOVERNANCE CHECKLIST
+        // =========================================================================
+        function renderEthicsChecklist() {
+            const container = document.getElementById('ethics-checklist-container');
+            let checkedCount = 0;
+
+            container.innerHTML = ethicsItems.map(item => {
+                if (item.checked) checkedCount++;
+                return `
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border ${item.checked ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} cursor-pointer transition">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleEthicsItem('${item.id}')" class="mt-1 w-4 h-4 accent-tealmed-800 rounded">
+                        <div class="flex-1">
+                            <div class="text-xs sm:text-sm font-bold text-slate-900">${item.title}</div>
+                            <div class="text-xs text-slate-600 mt-0.5">${item.desc}</div>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${item.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                            ${item.checked ? 'Verified' : 'Pending'}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+
+            const badge = document.getElementById('ethics-status-badge');
+            badge.textContent = `${checkedCount} / ${ethicsItems.length} Safeguards Verified`;
+            badge.className = checkedCount === ethicsItems.length
+                ? 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold'
+                : 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold';
+        }
+
+        function toggleEthicsItem(id) {
+            const item = ethicsItems.find(e => e.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                renderEthicsChecklist();
+            }
+        }
+
+        // =========================================================================
+        // 7. BILINGUAL ARABIC / ENGLISH UI TOGGLE
+        // =========================================================================
+        const translations = {
+            en: {
+                headerTitle: 'Clinical Knowledge Management & Quality Decision-Support System',
+                navCoreModules: 'Clinical KM & QI Modules',
+                navTab1: '1. KM Decision-Support Hub',
+                navTab2: '2. AI PDSA & Root Cause',
+                navTab3: '3. Quality KPIs & Benchmark',
+                navTab4: '4. Ethics & AI Governance',
+                mod1Title: 'KM Clinical Decision-Support & Protocol Hub',
+                mod1Desc: 'Transform unorganized clinical facts (Data) into aggregated context (Information) and evidence-based bedside nursing interventions (Actionable Knowledge).'
+            },
+            ar: {
+                headerTitle: 'نظام إدارة المعرفة السريرية ودعم قرارات الجودة التمريضية (MedKnow-QI)',
+                navCoreModules: 'وحدات إدارة المعرفة وتحسين الجودة',
+                navTab1: '١. مركز إدارة المعرفة السريرية (KM)',
+                navTab2: '٢. دورة التحسين PDSA وتحليل الأسباب',
+                navTab3: '٣. مؤشرات الأداء KPIs والمقارنة المرجعية',
+                navTab4: '٤. أخلاقيات التمريض وحوكمة الذكاء الاصطناعي',
+                mod1Title: 'مركز دعم القرار السريري وبروتوكولات سلامة المرضى (IPSG)',
+                mod1Desc: 'تحويل البيانات السريرية الأولية إلى معلومات مُعالجة ثم إلى معرفة تمريضية قابلة للتطبيق بناءً على معايير JCI.'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-label').textContent = currentLang === 'ar' ? 'English / عربي' : 'عربي / EN';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+            showToast(currentLang === 'ar' ? 'تم التبديل إلى الواجهة العربية' : 'Switched to English Clinical UI');
+        }
+
+        // =========================================================================
+        // 8. LOCAL-FIRST DATA LAYER + OPERATIONAL MODULES
+        // =========================================================================
+        const STORAGE_KEY = 'medknow-qi-local-v1';
+        let incidentReports = [];
+        let auditHistory = [];
+        let auditSelections = {};
+        let quizIndex = 0;
+        let quizAnswered = false;
+        const auditChecklist = [
+            'Two patient identifiers checked before care',
+            'Medication rights and allergy status verified',
+            'High-alert medication independent check completed when required',
+            'Hand hygiene performed at indicated moments',
+            'SBAR handover includes critical risks and pending actions',
+            'Fall-risk assessment and individualized prevention documented',
+            'Patient privacy and confidentiality maintained',
+            'Clinical documentation is timely and complete'
+        ];
+        const quizItems = [
+            {q:'Which PDSA phase compares observed results with the prediction?',o:['Plan','Do','Study','Act'],a:2,e:'Study reviews the data and compares outcomes with the prediction.'},
+            {q:'A near miss is best described as:',o:['An event that reached the patient and caused harm','An event intercepted before reaching the patient','A planned audit','A confirmed infection'],a:1,e:'A near miss is intercepted before it reaches the patient; reporting supports system learning.'},
+            {q:'Which approach is most appropriate when analyzing contributing factors?',o:['Blame one individual','Stop reporting events','Explore people, process, environment and technology','Assume the first explanation is correct'],a:2,e:'Systems analysis explores multiple interacting contributors rather than defaulting to individual blame.'},
+            {q:'What should be excluded from this prototype’s incident log?',o:['De-identified process description','Unit name','Patient name or medical record number','Event category'],a:2,e:'Do not store patient identifiers or identifiable health information in this local educational prototype.'},
+            {q:'Which measure is a process indicator?',o:['Hand hygiene compliance','Mortality rate','Length of stay','Readmission rate'],a:0,e:'Hand hygiene compliance measures whether a care process is performed.'}
+        ];
+
+        function getPersistedState() {
+            return {version:1, pdsaCycles, ethicsItems, incidentReports, auditHistory, auditSelections, kpiMetrics};
+        }
+        function saveLocalData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(getPersistedState()));
+                const s = document.getElementById('storage-status');
+                if (s) s.textContent = 'Saved locally • ' + new Date().toLocaleTimeString();
+            } catch (err) {
+                const s = document.getElementById('storage-status');
+                if (s) s.textContent = 'Could not save • browser storage may be full';
+            }
+        }
+        function loadLocalData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d && d.version === 1) {
+                    if (Array.isArray(d.pdsaCycles)) pdsaCycles = d.pdsaCycles;
+                    if (Array.isArray(d.ethicsItems)) ethicsItems.forEach((x,i)=>{ if(d.ethicsItems[i]) x.checked=!!d.ethicsItems[i].checked; });
+                    if (Array.isArray(d.incidentReports)) incidentReports = d.incidentReports;
+                    if (Array.isArray(d.auditHistory)) auditHistory = d.auditHistory;
+                    if (d.auditSelections && typeof d.auditSelections === 'object') auditSelections = d.auditSelections;
+                    if (d.kpiMetrics && typeof d.kpiMetrics === 'object') kpiMetrics = {...kpiMetrics,...d.kpiMetrics};
+                }
+            } catch(e) { console.warn('Local data could not be read', e); }
+        }
+        function safeText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function renderIncidents() {
+            const list = document.getElementById('incident-list');
+            if (!list) return;
+            document.getElementById('incident-count').textContent = `${incidentReports.length} reports`;
+            list.innerHTML = incidentReports.length ? incidentReports.map((r,i)=>`
+                <article class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex flex-wrap justify-between gap-2"><strong class="text-sm">${safeText(r.type)}</strong><span class="text-xs text-slate-500">${safeText(r.date)} • ${safeText(r.severity)}</span></div>
+                    <div class="text-xs text-tealmed-800 mt-1">${safeText(r.unit)}</div>
+                    <p class="text-xs text-slate-700 mt-2 whitespace-pre-wrap">${safeText(r.description)}</p>
+                    ${r.action ? `<p class="text-xs text-slate-500 mt-1"><b>Immediate action:</b> ${safeText(r.action)}</p>`:''}
+                    <button onclick="deleteIncident(${i})" class="text-xs text-rose-700 font-semibold mt-2">Delete</button>
+                </article>`).join('') : '<p class="text-xs text-slate-400 py-6 text-center">No reports saved yet.</p>';
+        }
+        function addIncident(e) {
+            e.preventDefault();
+            const description = document.getElementById('incident-description').value.trim();
+            if (!description) return;
+            incidentReports.unshift({
+                type:document.getElementById('incident-type').value,
+                unit:document.getElementById('incident-unit').value.trim(),
+                date:document.getElementById('incident-date').value,
+                severity:document.getElementById('incident-severity').value,
+                description, action:document.getElementById('incident-action').value.trim(),
+                createdAt:new Date().toISOString()
+            });
+            e.target.reset();
+            document.getElementById('incident-date').value = new Date().toISOString().slice(0,10);
+            renderIncidents(); saveLocalData(); renderReportSummary();
+            showToast('De-identified report saved on this device.');
+        }
+        function deleteIncident(i) { if(confirm('Delete this locally saved report?')) { incidentReports.splice(i,1); renderIncidents(); saveLocalData(); renderReportSummary(); } }
+
+        function renderAudit() {
+            const el = document.getElementById('audit-items');
+            if (!el) return;
+            el.innerHTML = auditChecklist.map((item,i)=>`
+                <div class="p-3 border border-slate-200 rounded-xl">
+                    <p class="text-xs font-semibold mb-2">${i+1}. ${item}</p>
+                    <div class="flex flex-wrap gap-3 text-xs">
+                        ${[['yes','Compliant'],['no','Not compliant'],['na','N/A']].map(([v,l])=>`<label class="flex items-center gap-1"><input type="radio" name="audit-${i}" value="${v}" ${auditSelections[i]===v?'checked':''} onchange="auditSelections[${i}]='${v}';updateAuditScore()"> ${l}</label>`).join('')}
+                    </div>
+                </div>`).join('');
+            updateAuditScore(); renderAuditHistory();
+        }
+        function updateAuditScore() {
+            const applicable = auditChecklist.map((_,i)=>auditSelections[i]).filter(v=>v==='yes'||v==='no');
+            const yes = applicable.filter(v=>v==='yes').length;
+            const score = applicable.length ? Math.round(yes/applicable.length*100) : 0;
+            const scoreEl=document.getElementById('audit-score'); if(scoreEl) scoreEl.textContent=score+'%';
+            const status=document.getElementById('audit-status'); if(status) status.textContent=`${yes} compliant / ${applicable.length} applicable • ${auditChecklist.length-Object.keys(auditSelections).length} unanswered`;
+            return {score,yes,total:applicable.length};
+        }
+        function saveAudit() {
+            const result=updateAuditScore();
+            if (result.total===0) { showToast('Complete at least one audit item first.','warning'); return; }
+            auditHistory.unshift({date:new Date().toISOString(),...result,items:{...auditSelections}});
+            saveLocalData(); renderAuditHistory(); renderReportSummary();
+            document.getElementById('audit-status').textContent='Audit saved locally • '+result.score+'%';
+            showToast('Audit saved locally.');
+        }
+        function renderAuditHistory() {
+            const el=document.getElementById('audit-history'); if(!el)return;
+            el.innerHTML=auditHistory.length ? auditHistory.slice(0,20).map(a=>`<div class="flex justify-between items-center border-b border-slate-100 py-2 text-xs"><span>${new Date(a.date).toLocaleString()}</span><strong>${a.score}% (${a.yes}/${a.total})</strong></div>`).join('') : '<p class="text-xs text-slate-400">No saved audits yet.</p>';
+        }
+
+        function renderQuiz() {
+            const q=quizItems[quizIndex]; if(!q)return;
+            document.getElementById('quiz-question').textContent=q.q;
+            document.getElementById('quiz-progress').textContent=`Question ${quizIndex+1} of ${quizItems.length}`;
+            document.getElementById('quiz-feedback').textContent='Choose an answer to receive feedback.';
+            document.getElementById('quiz-options').innerHTML=q.o.map((o,i)=>`<button onclick="answerQuiz(${i})" class="quiz-option block w-full text-left border border-slate-200 rounded-lg p-2.5 text-xs hover:bg-emerald-50">${safeText(o)}</button>`).join('');
+            quizAnswered=false;
+        }
+        function answerQuiz(i) {
+            if(quizAnswered)return; quizAnswered=true;
+            const q=quizItems[quizIndex];
+            document.querySelectorAll('.quiz-option').forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('bg-emerald-100','border-emerald-400');if(j===i&&i!==q.a)b.classList.add('bg-rose-100','border-rose-400');});
+            const f=document.getElementById('quiz-feedback'); f.textContent=(i===q.a?'Correct. ':'Not quite. ')+q.e;
+            f.className='text-xs rounded-lg p-3 '+(i===q.a?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900');
+        }
+        function nextQuiz() { quizIndex=(quizIndex+1)%quizItems.length; renderQuiz(); }
+
+        function renderReportSummary() {
+            const el=document.getElementById('report-summary'); if(!el)return;
+            const cards=[['PDSA cycles',pdsaCycles.length],['Incident reports',incidentReports.length],['Saved audits',auditHistory.length],['Ethics safeguards',ethicsItems.filter(x=>x.checked).length+'/'+ethicsItems.length]];
+            el.innerHTML=cards.map(([l,v])=>`<div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${v}</div></div>`).join('');
+        }
+        function downloadBlob(content, type, filename) {
+            const blob=new Blob([content],{type}), url=URL.createObjectURL(blob), a=document.createElement('a');
+            a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        }
+        function exportBackup() {
+            downloadBlob(JSON.stringify(getPersistedState(),null,2),'application/json','medknow-qi-backup-'+new Date().toISOString().slice(0,10)+'.json');
+            document.getElementById('backup-message').textContent='Backup exported. Store it securely; it may contain operational notes.';
+        }
+        function exportIncidentsCSV() {
+            const rows=[['Date','Type','Unit','Severity','Description','Immediate action'],...incidentReports.map(r=>[r.date,r.type,r.unit,r.severity,r.description,r.action])];
+            const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+            downloadBlob('\ufeff'+csv,'text/csv;charset=utf-8','medknow-qi-incidents.csv');
+        }
+        function restoreBackup(e) {
+            const file=e.target.files?.[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=()=>{
+                try {
+                    const d=JSON.parse(reader.result);
+                    if(d.version!==1) throw new Error('Unsupported backup version');
+                    if(confirm('Replace current locally saved MedKnow-QI data with this backup?')) {
+                        if(Array.isArray(d.pdsaCycles))pdsaCycles=d.pdsaCycles;
+                        if(Array.isArray(d.incidentReports))incidentReports=d.incidentReports;
+                        if(Array.isArray(d.auditHistory))auditHistory=d.auditHistory;
+                        if(d.auditSelections)auditSelections=d.auditSelections;
+                        if(Array.isArray(d.ethicsItems))ethicsItems.forEach((x,i)=>{if(d.ethicsItems[i])x.checked=!!d.ethicsItems[i].checked;});
+                        if(d.kpiMetrics)kpiMetrics={...kpiMetrics,...d.kpiMetrics};
+                        saveLocalData(); renderPdsaList();renderEthicsChecklist();renderIncidents();renderAudit();renderKpiDashboard();renderReportSummary();
+                        document.getElementById('backup-message').textContent='Backup restored successfully on this device.';
+                    }
+                } catch(err) { document.getElementById('backup-message').textContent='Could not restore: '+err.message; }
+                e.target.value='';
+            };
+            reader.readAsText(file);
+        }
+        function clearLocalData() {
+            if(!confirm('Permanently clear all MedKnow-QI records saved in this browser? Export a backup first if needed.'))return;
+            localStorage.removeItem(STORAGE_KEY);
+            incidentReports=[];auditHistory=[];auditSelections={};
+            pdsaCycles = [];
+            ethicsItems.forEach(x=>x.checked=false);
+            renderPdsaList();renderEthicsChecklist();renderIncidents();renderAudit();renderReportSummary();saveLocalData();
+            document.getElementById('backup-message').textContent='Local application data cleared.';
+        }
+
+        // Persist after all key state-changing operations in the original prototype.
+        const _originalAddPdsaCycle = addPdsaCycle;
+        addPdsaCycle = function(e){ _originalAddPdsaCycle(e); saveLocalData(); renderReportSummary(); };
+        const _originalLogIntervention = logInterventionToPDSA;
+        logInterventionToPDSA = function(){ _originalLogIntervention(); saveLocalData(); renderReportSummary(); };
+        const _originalToggleEthicsItem = toggleEthicsItem;
+        toggleEthicsItem = function(id){ _originalToggleEthicsItem(id); saveLocalData(); renderReportSummary(); };
+        const _originalSimulateShiftAudit = simulateShiftAudit;
+        simulateShiftAudit = function(){ _originalSimulateShiftAudit(); saveLocalData(); };
+
+        const _originalOnload = window.onload;
+        window.onload = function(){
+            loadLocalData();
+            if(_originalOnload)_originalOnload();
+            renderIncidents();renderAudit();renderQuiz();renderReportSummary();
+            const d=document.getElementById('incident-date'); if(d)d.value=new Date().toISOString().slice(0,10);
+            saveLocalData();
+        };
+        // Persist a language preference and restore it on reload.
+        const _originalToggleLanguage = toggleLanguage;
+        toggleLanguage = function(){ _originalToggleLanguage(); localStorage.setItem('medknow-qi-language',currentLang); };
+        try { const savedLang=localStorage.getItem('medknow-qi-language'); if(savedLang==='ar'){currentLang='ar';document.documentElement.dir='rtl';} } catch(e){}
+
+    </script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
